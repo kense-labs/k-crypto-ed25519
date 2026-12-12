@@ -1,0 +1,8 @@
+{
+  "scope": "RFC 8032 Ed25519 纯签名验证，检查点编码、标量上界及公钥子群。实验实现，不支持 ctx、ph 或签名生成，未做独立密码审计。",
+  "domain": "RFC 8032 空消息，分别变更签名 4 个位置、消息、公钥和长度。",
+  "mutant": [
+    "    return same(scale(base, sig[32..]), add_point(r, scale(a, h)));",
+    "    return !same(scale(base, sig[32..]), add_point(r, scale(a, h)));"
+  ]
+}
