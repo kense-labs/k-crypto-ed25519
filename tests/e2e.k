@@ -8,5 +8,12 @@ fn main() {
     var bad = sig; bad[63] = 255; assert(!crypto_ed25519::verify_signature(key, "", bad));
     var small: u8[32] = [0; 32]; small[0] = 1; assert(!crypto_ed25519::verify_signature(small, "", sig));
     let next: u8[64] = [81, 28, 164, 151, 196, 212, 39, 11, 9, 139, 26, 253, 90, 228, 227, 185, 81, 165, 218, 44, 157, 166, 233, 192, 82, 143, 87, 97, 136, 54, 118, 231, 223, 110, 76, 15, 14, 27, 90, 10, 68, 68, 244, 41, 139, 24, 130, 221, 130, 47, 177, 19, 60, 189, 73, 171, 251, 153, 108, 135, 205, 91, 133, 6]; assert(crypto_ed25519::verify_signature(key, "hello", next));
+    // non-canonical y, short key, long msg > 128B for sha512 multi-block
+    var noncan: u8[32] = [255; 32]; noncan[31] = 127; assert(!crypto_ed25519::verify_signature(noncan, "", sig));
+    var longm = str(""); for i in 120 { longm.push(65); }
+    assert(!crypto_ed25519::verify_signature(key, longm, sig));
+    assert(!crypto_ed25519::verify_signature(key[..16], "", sig));
+    var bad_r = sig; bad_r[0] = 255; bad_r[31] = 127; for i in 1..31 { bad_r[i] = 255; }
+    assert(!crypto_ed25519::verify_signature(key, "", bad_r));
     print("E2E OK");
 }
